@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Onboarding DERGA - Gruppo 10</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/* --- LOGIN STYLE DERGA -------------------------------------------------- */
+
+.auth-panel{
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle at top,rgba(15,23,42,.92),rgba(2,6,23,1));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+}
+
+.auth-card{
+    width:100%;
+    max-width:900px;
+    background:rgba(15,23,42,.98);
+    border-radius:24px;
+    padding:32px 42px;
+    border:1px solid rgba(148,163,184,.35);
+    box-shadow:0 30px 80px rgba(0,0,0,.45);
+}
+
+.brand-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+}
+
+.auth-title{
+    font-size:24px;
+    font-weight:700;
+    margin-bottom:6px;
+}
+
+.auth-subtitle{
+    font-size:14px;
+    color:#94a3b8;
+    margin-bottom:20px;
+}
+
+.auth-form{
+    background:rgba(2,6,23,.7);
+    border:1px solid rgba(30,41,59,.9);
+    border-radius:18px;
+    padding:20px;
+}
+
+.input-wrap{
+    position:relative;
+    margin-bottom:16px;
+}
+
+.input-wrap input{
+    width:100%;
+    padding:10px 12px 10px 34px;
+    border-radius:12px;
+    border:1px solid rgba(55,65,81,.8);
+    background:#020617;
+    color:white;
+    font-size:14px;
+}
+
+.input-icon{
+    position:absolute;
+    top:50%;
+    left:10px;
+    transform:translateY(-50%);
+    opacity:.5;
+}
+
+.auth-footer button.big{
+    width:100%;
+    padding:12px 0;
+    font-size:15px;
+    font-weight:600;
+    box-shadow:0 14px 34px rgba(37,99,235,.45);
+}
+
+.auth-meta{
+    margin-top:20px;
+    padding-top:16px;
+    border-top:1px solid rgba(30,41,59,.7);
+    text-align:left;
+    font-size:12px;
+    color:#64748b;
+}
+
+/* === STILI (identici alla versione precedente) === */
+:root{
+  --bg:#050816;
+  --fg:#e4ecff;
+  --muted:#9ca8c7;
+  --accent:#3b82f6;
+  --accent-soft:#1f2937;
+  --accent-strong:#2563eb;
+  --danger:#f97373;
+  --success:#22c55e;
+  --card:#0b1020;
+  --panel:#070b17;
+  --border:#1f2937;
+  --input-bg:#020617;
+  --input-border:#1e293b;
+  --shadow-soft:0 18px 45px rgba(15,23,42,.85);
+  --radius-xl:18px;
+  --radius-lg:14px;
+  --radius-pill:999px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  background:radial-gradient(circle at top,#1f2937 0,#020617 50%,#000 100%);
+  color:var(--fg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.app-shell{
+  width:100%;
+  max-width:1200px;
+  height:92vh;
+  display:flex;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(135deg,rgba(15,23,42,.97),rgba(2,6,23,.98));
+  box-shadow:var(--shadow-soft);
+  border:1px solid rgba(148,163,184,.35);
+}
+.auth-panel{
+  width:38%;
+  background:radial-gradient(circle at top left,rgba(56,189,248,.16),transparent 55%);
+  border-right:1px solid rgba(148,163,184,.35);
+  padding:28px 26px 26px;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+.auth-panel::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at bottom left,rgba(37,99,235,.14),transparent 60%);
+  opacity:.8;
+  pointer-events:none;
+}
+.app-panel{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:22px 22px 18px;
+  background:radial-gradient(circle at top,rgba(30,64,175,.25),transparent 55%);
+}
+.brand-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:relative;
+  z-index:1;
+}
+.brand-chip{display:flex;align-items:center;gap:8px;}
+.brand-logo{
+  width:34px;height:34px;border-radius:14px;
+  background:radial-gradient(circle at 30% 0,#60a5fa,#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  color:#e5f0ff;font-weight:700;font-size:18px;
+  box-shadow:0 10px 30px rgba(37,99,235,.6);
+}
+.brand-text{display:flex;flex-direction:column;}
+.brand-text span:first-child{
+  font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+}
+.brand-text span:last-child{font-size:16px;font-weight:600;}
+.badge{
+  font-size:11px;padding:5px 9px;border-radius:999px;
+  border:1px solid rgba(148,163,184,.5);
+  background:rgba(15,23,42,.85);color:var(--muted);
+}
+.auth-body{margin-top:32px;position:relative;z-index:1;}
+.auth-title{font-size:24px;font-weight:650;margin-bottom:4px;}
+.auth-subtitle{font-size:13px;color:var(--muted);max-width:260px;}
+.auth-subtitle strong{color:#bfdbfe;}
+.pills-row{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;}
+.pill{
+  font-size:11px;padding:5px 10px;border-radius:999px;
+  border:1px solid rgba(148,163,184,.5);background:rgba(15,23,42,.92);
+  color:var(--muted);display:inline-flex;align-items:center;gap:6px;
+}
+.pill span.emoji{font-size:13px;}
+.auth-form{
+  margin-top:24px;background:rgba(15,23,42,.92);border-radius:18px;
+  padding:16px 14px 14px;border:1px solid rgba(148,163,184,.45);
+  backdrop-filter:blur(18px);
+}
+.form-row{margin-bottom:10px;}
+.form-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.form-label span.req{color:#fca5a5;}
+.input-wrap{position:relative;}
+.input-wrap input{
+  width:100%;padding:9px 10px 9px 28px;border-radius:12px;
+  border:1px solid rgba(51,65,85,.9);background:rgba(15,23,42,.95);
+  color:var(--fg);font-size:13px;outline:none;
+}
+.input-wrap input::placeholder{color:#64748b;}
+.input-wrap .icon{
+  position:absolute;left:9px;top:50%;transform:translateY(-50%);
+  font-size:12px;color:#64748b;
+}
+.helper-text{font-size:11px;color:#64748b;margin-top:2px;}
+.auth-footer{margin-top:16px;display:flex;align-items:center;justify-content:space-between;}
+.auth-footer small{font-size:10px;color:var(--muted);max-width:190px;}
+button.btn{
+  border:none;outline:none;border-radius:999px;
+  padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+  background:linear-gradient(135deg,#60a5fa,#2563eb);color:white;
+  box-shadow:0 12px 30px rgba(37,99,235,.7);
+}
+button.btn:disabled{opacity:.6;cursor:default;}
+.btn span.icon{font-size:15px;}
+.auth-hint{margin-top:14px;font-size:11px;color:#64748b;}
+.auth-hint code{
+  background:rgba(15,23,42,.85);border-radius:999px;
+  padding:2px 7px;border:1px solid rgba(148,163,184,.4);
+}
+.auth-meta{margin-top:auto;padding-top:18px;font-size:10px;color:#64748b;}
+.app-header{display:flex;align-items:center;justify-content:space-between;}
+.app-title{display:flex;align-items:center;gap:10px;}
+.app-title-main{font-size:16px;font-weight:600;}
+.app-tag{
+  font-size:10px;padding:3px 8px;border-radius:999px;
+  border:1px solid rgba(148,163,184,.55);color:var(--muted);
+}
+.app-user{display:flex;align-items:center;gap:8px;}
+.app-user-avatar{
+  width:26px;height:26px;border-radius:999px;
+  background:radial-gradient(circle at 30% 0,#fbbf24,#f97316);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.app-user-info{font-size:11px;}
+.app-user-info span:last-child{color:var(--muted);} .derga-logo{height:26px;margin-right:10px;filter:drop-shadow(0 0 6px rgba(59,130,246,.7));} .embedded-frame{border:none;width:100%;height:100%;border-radius:18px;background:#0b1220;}
+.tabs{
+  margin-top:18px;display:flex;gap:8px;
+  background:radial-gradient(circle at top left,rgba(15,23,42,.9),rgba(15,23,42,.7));
+  border-radius:999px;padding:3px;border:1px solid rgba(148,163,184,.5);
+}
+.tab-btn{
+  flex:1;border:none;background:transparent;color:var(--muted);
+  font-size:11px;padding:6px 0;border-radius:999px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+.tab-btn span.icon{font-size:13px;}
+.tab-btn.active{
+  background:radial-gradient(circle at top,#1d4ed8,#1e293b);
+  color:#e5edff;box-shadow:0 10px 30px rgba(15,23,42,.85);
+}
+.app-body{
+  margin-top:14px;
+  display:flex;
+  gap:12px;
+  height:calc(100% - 90px);
+}
+.sidebar{width:31%;display:flex;flex-direction:column;gap:10px;}
+/* MAIN colonna destra */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-height:0;
+}
+
+/* Area messaggi */
+.chat-area{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:10px;
+  font-size:12px;
+
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.panel{
+  background:rgba(15,23,42,.94);border-radius:var(--radius-xl);
+  border:1px solid rgba(148,163,184,.45);
+  padding:10px 11px;box-shadow:0 12px 30px rgba(15,23,42,.9);
+}
+.panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.panel-title{font-size:12px;font-weight:600;}
+.panel-subtitle{font-size:11px;color:var(--muted);}
+.timeline{
+  font-size:11px;display:flex;flex-direction:column;gap:7px;
+  max-height:180px;overflow:auto;
+}
+.timeline-item{display:flex;gap:7px;}
+.timeline-badge{width:18px;display:flex;justify-content:center;padding-top:2px;}
+.timeline-content{flex:1;}
+.timeline-content .label{
+  font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#9ca3af;
+}
+.timeline-content .title{font-size:11px;font-weight:500;}
+.timeline-content .meta{font-size:10px;color:var(--muted);}
+.checklist{
+  font-size:11px;display:flex;flex-direction:column;gap:6px;
+  max-height:160px;overflow:auto;
+}
+.check-item{display:flex;align-items:flex-start;gap:6px;}
+.check-item input[type=checkbox]{margin-top:2px;accent-color:#4ade80;}
+.check-item .text strong{font-weight:500;}
+.check-item .text span{display:block;color:var(--muted);font-size:10px;}
+.chat-list{
+  max-height:210px;overflow:auto;display:flex;flex-direction:column;
+  gap:6px;margin-top:4px;
+}
+.chat-item{
+  padding:7px;border-radius:var(--radius-lg);
+  background:rgba(15,23,42,.94);border:1px solid rgba(30,64,175,.4);
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+}
+.chat-item.active{border-color:#60a5fa;background:rgba(17,24,39,.98);}
+.chat-item .icon{
+  width:24px;height:24px;border-radius:999px;
+  background:linear-gradient(135deg,#60a5fa,#1d4ed8);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.chat-item .meta{flex:1;}
+.chat-item .meta .name{font-size:11px;font-weight:500;}
+.chat-item .meta .preview{font-size:10px;color:var(--muted);}
+.chat-item .time{font-size:10px;color:var(--muted);}
+.chat-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.chat-header-info{display:flex;align-items:center;gap:8px;}
+.chat-header-avatar{
+  width:26px;height:26px;border-radius:999px;
+  background:radial-gradient(circle at 30% 0,#4ade80,#22c55e);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+}
+.chat-header-text{font-size:11px;}
+.chat-header-text span:last-child{color:var(--muted);}
+.bubble{
+  max-width:80%;padding:8px 9px;border-radius:14px;
+  background:rgba(15,23,42,1);border:1px solid rgba(148,163,184,.5);
+}
+.bubble.user{
+  margin-left:auto;
+  background:linear-gradient(135deg,#60a5fa,#2563eb);
+  border-color:transparent;
+}
+/* Override per stili liste e paragrafi dentro le bubble */
+.bubble ul { padding-left: 15px; margin: 4px 0; }
+.bubble li { margin-bottom: 2px; }
+.bubble p { margin: 4px 0; }
+
+.chat-input-row{margin-top:7px;display:flex;gap:7px;}
+.chat-input-row textarea{
+  flex:1;resize:none;height:42px;border-radius:13px;
+  border:1px solid var(--input-border);background:var(--input-bg);
+  color:var(--fg);font-size:12px;padding:8px 9px;
+}
+.chat-input-row button{
+  width:42px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,#60a5fa,#2563eb);
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;
+}
+.app-views{margin-top:10px;height:calc(100% - 44px);}
+.app-view{display:none;height:100%;}
+.app-view.active{display:block;height:100%;}
+.qa-grid{
+  display:grid;grid-template-columns:2fr 1.5fr;
+  gap:10px;height:100%;
+}
+.qa-main,.qa-side{display:flex;flex-direction:column;gap:10px;}
+.likert-row{display:flex;flex-direction:column;gap:8px;font-size:11px;}
+.likert-row label{font-weight:500;}
+.likert-options{display:flex;gap:6px;flex-wrap:wrap;}
+.likert-options button{
+  flex:1;min-width:40px;border-radius:999px;border:1px solid var(--border);
+  background:var(--panel);font-size:11px;padding:5px 0;cursor:pointer;
+}
+.likert-options button.active{
+  background:#60a5fa;border-color:#60a5fa;color:#0b1120;
+}
+.progress-bar{
+  height:5px;border-radius:999px;background:#020617;
+  overflow:hidden;margin-top:6px;
+}
+.progress-bar-inner{
+  height:100%;width:0;background:linear-gradient(90deg,#22c55e,#4ade80);
+}
+.nc-layout{
+  display:grid;grid-template-columns:1.3fr 1.4fr;
+  gap:10px;height:100%;
+}
+.nc-form{display:flex;flex-direction:column;gap:8px;}
+.nc-field{font-size:11px;}
+.nc-field label{display:block;margin-bottom:4px;}
+.nc-field textarea,.nc-field input{
+  width:100%;border-radius:11px;border:1px solid var(--input-border);
+  background:var(--input-bg);color:var(--fg);font-size:12px;
+  padding:7px 8px;resize:vertical;
+}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;}
+.chip{
+  font-size:11px;padding:5px 8px;border-radius:999px;
+  border:1px solid var(--border);cursor:pointer;
+}
+.chip.active{background:#60a5fa;border-color:#60a5fa;color:#020617;}
+.sev-row{display:flex;gap:6px;}
+.sev{
+  flex:1;font-size:11px;text-align:center;padding:6px 0;
+  border-radius:999px;border:1px solid var(--border);cursor:pointer;
+}
+.sev.active{background:#f97373;border-color:#fecaca;color:#111827;}
+.nc-summary{font-size:11px;max-height:200px;overflow:auto;}
+.nc-item{
+  padding:7px;border-radius:12px;border:1px solid var(--border);
+  background:var(--panel);margin-bottom:5px;
+}
+.nc-item strong{display:block;}
+.toast{
+  position:fixed;right:18px;bottom:18px;background:#0b1120;
+  border-radius:999px;border:1px solid rgba(148,163,184,.6);
+  padding:6px 12px;font-size:11px;display:flex;align-items:center;
+  gap:6px;box-shadow:0 16px 40px rgba(15,23,42,.9);
+}
+.toast-icon{font-size:14px;}
+.citation {
+    color: #a5f3fc;
+    font-weight: 400;
+    font-size: 0.9em;
+    margin-left: 4px;
+}
+@media(max-width:980px){
+  .app-shell{flex-direction:column;height:100vh;border-radius:0;}
+  .auth-panel{width:100%;border-right:none;border-bottom:1px solid rgba(148,163,184,.3);height:auto;}
+  .app-panel{padding:18px 14px 14px;}
+  .app-body{flex-direction:column;}
+  .sidebar{width:100%;}
+  .qa-grid,.nc-layout{grid-template-columns:1fr;}
+}
+@media(max-width:640px){
+  .auth-panel{padding:20px 16px 18px;}
+  .auth-body{margin-top:20px;}
+  .app-body{margin-top:10px;}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="auth-panel" id="authPanel">
+    <div class="auth-card">
+
+        <div class="brand-row">
+          <img src="logo-derga-white.svg" class="tiny-logo">
+        </div>
+
+        <h3 class="auth-title">Accedi al tuo account</h3>
+        <p class="auth-subtitle">Accesso aziendale con verifica di sicurezza</p>
+
+        <form id="loginForm" class="auth-form" onsubmit="event.preventDefault(); login();">
+
+            <label>Email aziendale</label>
+            <div class="input-wrap">
+                <input type="email" id="email" required placeholder="nome.cognome@derga.it">
+                <span class="input-icon">📨</span>
+            </div>
+
+            <label>Password</label>
+            <div class="input-wrap">
+                <input type="password" id="password" required placeholder="Inserisci la password">
+                <span class="input-icon toggle-pw">👁️</span>
+            </div>
+
+            <div class="auth-footer">
+                <button type="submit" class="btn btn-primary" style="text-align: center;" >Continua</button>
+            </div>
+
+        </form>
+
+        <div class="auth-meta">
+            © DERGA – Accesso riservato. Supporto: <a href="mailto:ithelp@derga.it">ithelp@derga.it</a>
+        </div>
+
+    </div>
+</aside>
+
+
+  <main class="app-panel" id="appPanel" style="display:none;">
+    <header class="app-header">
+      <div class="app-title">
+        <img src="assets/logo-derga-white.svg" alt="DERGA" class="derga-logo" onerror="this.src='logo-derga-white.svg'">
+        <div>
+          <div class="app-title-main">Onboarding · Gruppo 10</div>
+          <div style="font-size:11px;color:#9ca3af;">Assistant · Questionario · Ticket</div>
+        </div>
+        <div class="app-tag">Percorso primi 90 giorni</div>
+      </div>
+      <div class="app-user">
+        <div class="app-user-avatar">G10</div>
+        <div class="app-user-info">
+          <span>Gruppo di lavoro 10</span><br>
+          <span>Team DERGA</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-target="view-assistant"><span class="icon">🤖</span><span>Assistant</span></button>
+      <button class="tab-btn" data-target="view-calendar"><span class="icon">🗓️</span><span>Calendario</span></button> <button class="tab-btn" data-target="view-questionario"><span class="icon">📝</span><span>Questionario</span></button>
+      <button class="tab-btn" data-target="view-nc"><span class="icon">🚨</span><span>Ticket</span></button>
+    </div>
+
+    <section class="app-views" id="appView">
+      <div class="app-view" id="view-calendar">
+        <div class="panel" style="height:100%;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+          <iframe src="calendario.html" title="Calendario Settimanale" class="embedded-frame"></iframe>
+        </div>
+      </div>
+      
+      <div class="app-view active" id="view-assistant">
+        <div class="app-body">
+          <aside class="sidebar">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Timeline 30/60/90</div>
+                  <div class="panel-subtitle">Le principali milestone del tuo percorso</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">Demo</div>
+              </div>
+              <div class="timeline">
+                <div class="timeline-item">
+                  <div class="timeline-badge">1️⃣</div>
+                  <div class="timeline-content">
+                    <div class="label">Primi 7 giorni</div>
+                    <div class="title">Onboarding al team e strumenti</div>
+                    <div class="meta">Accessi, conoscenza del contesto, shadowing</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-badge">2️⃣</div>
+                  <div class="timeline-content">
+                    <div class="label">Giorni 8-30</div>
+                    <div class="title">Prime attività in autonomia guidata</div>
+                    <div class="meta">Attività operative a basso rischio, feedback frequenti</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-badge">3️⃣</div>
+                  <div class="timeline-content">
+                    <div class="label">Giorni 31-60</div>
+                    <div class="title">Responsabilità crescenti</div>
+                    <div class="meta">Task su clienti reali, partecipazione attiva ai meeting</div>
+                  </div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-badge">4️⃣</div>
+                  <div class="timeline-content">
+                    <div class="label">Giorni 61-90</div>
+                    <div class="title">Consolidamento del ruolo</div>
+                    <div class="meta">Obiettivi concordati, prime iniziative autonome</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Checklist essenziali</div>
+                  <div class="panel-subtitle">Cose da non dimenticare nelle prime settimane</div>
+                </div>
+              </div>
+              <div class="checklist">
+                <label class="check-item">
+                  <input type="checkbox">
+                  <div class="text">
+                    <strong>Accessi e strumenti</strong>
+                    <span>Account, VPN, Teams, posta, accesso ai sistemi interni.</span>
+                  </div>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox">
+                  <div class="text">
+                    <strong>Conoscere il team</strong>
+                    <span>Presentazione con il responsabile e i colleghi di riferimento.</span>
+                  </div>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox">
+                  <div class="text">
+                    <strong>Manuale Virgilio</strong>
+                    <span>Almeno una lettura guidata delle sezioni chiave per il tuo ruolo.</span>
+                  </div>
+                </label>
+                <label class="check-item">
+                  <input type="checkbox">
+                  <div class="text">
+                    <strong>Planning 30/60/90</strong>
+                    <span>Allineamento con il tutor sugli obiettivi specifici.</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <div class="panel-title">Conversazioni</div>
+                  <div class="panel-subtitle">Storico delle domande all'assistente</div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">
+                  <span id="chatCount">1</span> conversazione
+                </div>
+              </div>
+              <input type="text" id="searchChats" placeholder="Filtra per titolo..." style="width:100%;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--fg);font-size:11px;padding:6px 9px;margin-bottom:6px;">
+              <div class="chat-list" id="chatList"></div>
+              <button id="newChat" class="btn" style="width:100%;justify-content:center;margin-top:6px;padding:6px 0;font-size:11px;box-shadow:none;">
+                <span class="icon">➕</span>Nuova conversazione
+              </button>
+            </div>
+          </aside>
+
+          <section class="main">
+            <div class="panel" style="flex:1;display:flex;flex-direction:column;min-height:0;">
+              <div class="chat-header">
+                <div class="chat-header-info">
+                  <div class="chat-header-avatar">A</div>
+                  <div class="chat-header-text">
+                    <span>Assistant</span><br>
+                    <span>Risponde sulla base di manuale, wiki e planning</span>
+                  </div>
+                </div>
+                <div style="font-size:10px;color:var(--muted);">Demo interna · risposte simulate</div>
+              </div>
+
+              <div class="chat-area" id="chatArea"></div>
+
+              <div class="chat-input-row">
+                <textarea id="chatInput" placeholder="Scrivi un messaggio al chatbot..."></textarea>
+                <button id="sendBtn" title="Invia">➤</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="app-view" id="view-questionario">
+        <div class="panel" style="height:100%;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+          <iframe src="questionario.html" title="Questionario migliorativo" class="embedded-frame"></iframe>
+        </div>
+      </div>
+
+      <div class="app-view" id="view-nc">
+        <div class="panel" style="height:100%;padding:0;overflow:hidden;display:flex;flex-direction:column;">
+          <iframe src="gestione non qualita.html" title="Apertura Ticket chatbot" class="embedded-frame"></iframe>
+        </div>
+      </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" style="display:none;"></div>
+
+<script src="derga_knowledge.js"></script>
+
+<script>
+/* === CONFIGURAZIONE API GOOGLE GEMINI === */
+
+const GEMINI_API_KEY = "AIzaSyBdXxb8hGa-Ln57NrejbALKfmjIYp7gxzw"; // fornita dall'utente
+
+
+/* === STORICO DELLA CONVERSAZIONE === */
+let conversationHistory = [];
+
+// Le variabili DOCUMENTI_DERGA_TEXT e DOCUMENTI_DERGA sono caricate da derga_knowledge.js
+
+/* Inizializza lo storico con i messaggi di sistema */
+function initConversation() {
+  // Verifica se le variabili globali sono state caricate correttamente dal file esterno
+  const isKbLoaded = (typeof DOCUMENTI_DERGA_TEXT !== 'undefined' && typeof DOCUMENTI_DERGA !== 'undefined' && DOCUMENTI_DERGA === true);
+  const docsText = isKbLoaded
+    ? DOCUMENTI_DERGA_TEXT
+    : "ATTENZIONE: Il file derga_knowledge.js non è stato caricato correttamente o non ha definito la knowledge base. Le risposte potrebbero non essere accurate.";
+
+  return [
+    {
+      role: "system",
+      content:
+        // NUOVE ISTRUZIONI PER FORMATTAZIONE GEMINI E LETTURA KB:
+        "Sei il chatbot di onboarding DERGA (Virgilio). Rispondi in modo pratico, sintetico e dettagliato. Struttura la risposta in sezioni usando il grassetto (**) per evidenziare i concetti chiave, simulando lo stile di formattazione di Gemini/Markdown (es. elenchi puntati con * o -). Devi basarti **ESCLUSIVAMENTE** sui contenuti interni DERGA che ti fornisci. **Alla fine di ogni frase informativa, includi la citazione della fonte nel formato**."
+    },
+    {
+      role: "system",
+      content: "DOCUMENTI_INTERI:\n" + docsText
+    }
+  ];
+}
+
+
+/* === CHIAMATA ALLE API DI GOOGLE GEMINI === */
+async function fetchGeminiResponse(history) {
+  // Mappa lo storico in formato "contents" per Gemini
+  const contents = history.map(msg => {
+    let role = "user";
+    if (msg.role === "assistant") role = "model";
+    // I messaggi "system" li trattiamo come ulteriori istruzioni utente
+    if (msg.role === "system") role = "user";
+
+    return {
+      role,
+      parts: [{ text: msg.content }]
+    };
+  });
+
+  const res = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + GEMINI_API_KEY,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents,
+          generationConfig: { temperature: 0.1 }
+        })
+      }
+    );
+
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error("Errore Gemini: " + txt);
+  }
+
+  const data = await res.json();
+  const candidate = data.candidates && data.candidates[0];
+  const parts = (candidate && candidate.content && candidate.content.parts) || [];
+  const reply = parts.map(p => p.text || "").join("").trim();
+
+  return reply || "Nessuna risposta ricevuta dal modello Gemini.";
+}
+
+
+/* Continua la conversazione con la memoria */
+async function continueConversation(userMessage) {
+  // 1. Rigeneriamo SEMPRE i messaggi di sistema usando il testo corrente
+  //    e manteniamo tutti i messaggi user/assistant già presenti
+  const baseSystem = initConversation(); 
+  const pastMessages = conversationHistory.filter(
+    m => m.role === "user" || m.role === "assistant"
+  );
+  conversationHistory = baseSystem.concat(pastMessages);
+
+  // 2. Aggiungiamo il messaggio dell'utente
+  conversationHistory.push({
+    role: "user",
+    content: userMessage
+  });
+
+  // 3. Chiamata a Gemini con tutta la history
+  const reply = await fetchGeminiResponse(conversationHistory);
+
+  // 4. Salviamo la risposta dell'assistente
+  conversationHistory.push({
+    role: "assistant",
+    content: reply
+  });
+
+  // 5. Aggiorniamo eventuale UI/conversazioni salvate
+  if (window.onConversationUpdated) {
+    window.onConversationUpdated();
+  }
+
+  return reply;
+}
+
+
+/* === LOGIN === */
+(() => {
+  const loginForm = document.getElementById('loginForm');
+  const authPanel = document.getElementById('authPanel');
+  const appPanel = document.getElementById('appPanel');
+  const toast = document.getElementById('toast');
+
+  function showToast(message, error=false) {
+    toast.style.display = 'flex';
+    toast.className = 'toast';
+    toast.innerHTML = '<span class="toast-icon">' + (error ? '⚠️' : '✅') + '</span><span>' + message + '</span>';
+    toast.style.borderColor = error ? 'rgba(248,113,113,.9)' : 'rgba(74,222,128,.9)';
+    setTimeout(()=>{toast.style.display = 'none';},3000);
+  }
+  window.showToast = showToast;
+
+  // NB: rimosso l'onsubmit inline dal form HTML; gestiamo qui il submit
+  loginForm.addEventListener('submit', e=>{
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const pass = document.getElementById('password').value.trim();
+    if(email.toLowerCase()==='gruppo10@derga.it' && pass==='gruppo10'){
+      authPanel.style.display = 'none';
+      appPanel.style.display = 'flex';
+      showToast('Login effettuato per Gruppo 10. Benvenuti! 👋', false);
+    } else {
+      showToast('Credenziali non valide per questa demo. Usa gruppo10@derga.it / gruppo10', true);
+    }
+  });
+})();
+
+/* === TABS === */
+(() => {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const views = document.querySelectorAll('.app-view');
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabs.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const target = btn.dataset.target;
+      views.forEach(v=>v.classList.toggle('active', v.id === target));
+    });
+  });
+})();
+
+/* === CHATBOT (API GEMINI + RESET MEMORIA + ARCHIVIO) === */
+(() => {
+  const chatList    = document.getElementById('chatList');
+  const chatCount   = document.getElementById('chatCount');
+  const searchChats = document.getElementById('searchChats');
+  const newChat     = document.getElementById('newChat');
+  const chatArea    = document.getElementById('chatArea');
+  const chatInput   = document.getElementById('chatInput');
+  const sendBtn     = document.getElementById('sendBtn');
+
+  const STORAGE_KEY = 'derga_chat_conversations';
+
+  let conversations = [];
+  let activeConversationId = null;
+
+  function getActiveConversation() {
+    return conversations.find(c => c.id === activeConversationId);
+  }
+
+  function rebuildConversationHistoryFromActive() {
+    const conv = getActiveConversation();
+    if (!conv) {
+      conversationHistory = initConversation();
+      return;
+    }
+    const stored = conv.history || [];
+    // in memoria: system + user/assistant
+    conversationHistory = initConversation().concat(stored);
+  }
+
+  // --- utilità JSON/localStorage ---
+  function loadConversations() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try {
+        conversations = JSON.parse(raw);
+      } catch (e) {
+        conversations = [];
+      }
+    }
+
+    if (!conversations.length) {
+      // prima volta → crea conversazione di default
+      const conv = {
+        id: 'conv-' + Date.now(),
+        title: 'Prime 2 settimane',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        history: []   // nello storage solo user/assistant
+      };
+      conversations.push(conv);
+    }
+
+    activeConversationId = conversations[0].id;
+    rebuildConversationHistoryFromActive();
+  }
+
+  function saveConversations() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    } catch (e) {
+      console.error("Errore salvataggio conversazioni:", e);
+      window.showToast && window.showToast("Impossibile salvare lo storico delle conversazioni (limite memoria).", true);
+    }
+  }
+
+  function getPreviewFromHistory(history) {
+    const lastUser = [...history].reverse().find(m => m.role === 'user');
+    return lastUser ? (lastUser.content.slice(0, 60) + (lastUser.content.length > 60 ? '…' : '')) : '';
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = '';
+    conversations
+      .slice()
+      .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
+      .forEach(conv => {
+        const item = document.createElement('div');
+        item.className = 'chat-item' + (conv.id === activeConversationId ? ' active' : '');
+        item.dataset.id = conv.id;
+
+        const preview = getPreviewFromHistory(conv.history || []);
+
+        item.innerHTML = `
+          <div class="icon">💬</div>
+          <div class="meta">
+            <div class="name">${conv.title}</div>
+            <div class="preview">${preview || ''}</div>
+          </div>
+          <div class="time">•</div>
+          <button class="rename-chat" title="Rinomina conversazione" style="margin-left:4px;border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;">✏️</button>
+          <button class="delete-chat" title="Elimina conversazione" style="margin-left:2px;border:none;background:transparent;color:var(--muted);font-size:12px;cursor:pointer;">✕</button>
+        `;
+
+        item.addEventListener('click', (e) => {
+          if (e.target.closest('.delete-chat') || e.target.closest('.rename-chat')) return;
+          activeConversationId = conv.id;
+          rebuildConversationHistoryFromActive();
+          renderChatList();
+          renderActiveConversation();
+        });
+
+        item.querySelector('.rename-chat').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const newTitle = prompt('Modifica titolo della conversazione:', conv.title);
+          if (newTitle && newTitle.trim()) {
+            conv.title = newTitle.trim();
+            conv.updatedAt = new Date().toISOString();
+            saveConversations();
+            renderChatList();
+          }
+        });
+
+        item.querySelector('.delete-chat').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteConversation(conv.id);
+        });
+
+        chatList.appendChild(item);
+      });
+
+    chatCount.textContent = conversations.length;
+  }
+
+  function deleteConversation(id) {
+    conversations = conversations.filter(c => c.id !== id);
+
+    if (!conversations.length) {
+      const conv = {
+        id: 'conv-' + Date.now(),
+        title: 'Nuova conversazione',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        history: []
+      };
+      conversations.push(conv);
+    }
+
+    activeConversationId = conversations[0].id;
+    rebuildConversationHistoryFromActive();
+    saveConversations();
+    renderChatList();
+    renderActiveConversation();
+  }
+
+  function renderActiveConversation() {
+    chatArea.innerHTML = '';
+    const conv = getActiveConversation();
+    if (!conv) return;
+
+    // Mostra un avviso se la KB non è caricata
+    if (!(typeof DOCUMENTI_DERGA !== 'undefined' && DOCUMENTI_DERGA) && conv.history.length === 0) {
+        addMessage("⚠️ **Knowledge Base Non Caricata.** Il file 'derga_knowledge.js' non è stato trovato o non ha definito la Knowledge Base. Le risposte del chatbot saranno generiche.", false);
+    }
+    
+    (conv.history || []).forEach(msg => {
+      if (msg.role === 'user') {
+        addMessage(msg.content, true);
+      } else if (msg.role === 'assistant') {
+        addMessage(msg.content, false);
+      }
+    });
+
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  // --- NUOVA FUNZIONE DI FORMATTAZIONE (Markdown -> HTML) ---
+  function formatAssistantText(text) {
+    // 1. Sanificazione di base per prevenire problemi HTML
+    let safe = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    
+    // 2. Correzione per le citazioni (ripristino parentesi quadre)
+    // Il modello Gemini potrebbe averle convertite in &lt; &gt;
+    // 2. Formattazione Grassetto (**testo**) -> <strong>testo</strong>
+    safe = safe.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    
+    // 3. Formattazione Citazioni -> <span class="citation">...</span>
+
+    // 4. Conversione elenchi puntati (* o -) in <ul>/<li>
+    const lines = safe.split('\n');
+    let inList = false;
+    let formattedLines = [];
+
+    for (const line of lines) {
+        let trimmedLine = line.trim();
+        // Controlla se è un punto elenco Markdown (* o -)
+        if (trimmedLine.match(/^[\*\-]\s/)) {
+            // Se non siamo già in una lista, apri il tag <ul>
+            if (!inList) {
+                formattedLines.push('<ul>');
+                inList = true;
+            }
+            // Rimuovi il carattere di lista e racchiudi in <li>
+            const content = trimmedLine.replace(/^[\*\-]\s*/, '');
+            formattedLines.push(`<li>${content}</li>`);
+        } else {
+            // Se eravamo in una lista, chiudi il tag </ul>
+            if (inList) {
+                formattedLines.push('</ul>');
+                inList = false;
+            }
+            // Aggiungi la riga come paragrafo se non è vuota
+            if (trimmedLine.length > 0) {
+                formattedLines.push(`<p>${trimmedLine}</p>`);
+            }
+        }
+    }
+    // Chiudi l'eventuale lista rimasta aperta
+    if (inList) {
+        formattedLines.push('</ul>');
+    }
+    
+    // Unisce le righe
+    safe = formattedLines.join('');
+    
+    // Gestisci eventuali tag html delle citazioni che sono stati "sanificati"
+    safe = safe.replace(/&lt;span class="citation"&gt;/g, '<span class="citation">')
+               .replace(/&lt;\/span&gt;/g, '</span>');
+
+    return safe;
+  }
+
+  function addMessage(text, isUser) {
+    const b = document.createElement('div');
+    b.className = 'bubble' + (isUser ? ' user' : '');
+    if (isUser) {
+      b.textContent = text;
+    } else {
+      b.innerHTML = formatAssistantText(text);
+    }
+    chatArea.appendChild(b);
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  window.onConversationUpdated = function () {
+    const conv = getActiveConversation();
+    if (!conv) return;
+
+    const msgs = conversationHistory.filter(
+      m => m.role === 'user' || m.role === 'assistant'
+    );
+    // Filtra i messaggi di sistema che contengono le istruzioni/documenti dalla history salvata
+    conv.history = msgs.filter(m => m.role !== 'system' && !m.content.startsWith('DOCUMENTI_INTERI:'));
+    conv.updatedAt = new Date().toISOString();
+    saveConversations();
+    renderChatList();
+  };
+
+  const chatHeader = document.querySelector('.chat-header');
+  if (chatHeader) {
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.textContent = 'Reset memoria chatbot';
+    resetBtn.style.border = '1px solid var(--border)';
+    resetBtn.style.borderRadius = '999px';
+    resetBtn.style.background = 'rgba(15,23,42,0.9)';
+    resetBtn.style.color = 'var(--muted)';
+    resetBtn.style.fontSize = '10px';
+    resetBtn.style.padding = '4px 8px';
+    resetBtn.style.marginLeft = '8px';
+    resetBtn.style.cursor = 'pointer';
+
+    resetBtn.addEventListener('click', () => {
+      const conv = getActiveConversation();
+      if (conv) {
+        conv.history = [];
+        conversationHistory = initConversation();
+        saveConversations();
+        renderActiveConversation();
+      }
+      if (window.showToast) {
+        window.showToast('Memoria del chatbot azzerata per questa conversazione.', false);
+      }
+    });
+
+    chatHeader.appendChild(resetBtn);
+  }
+
+  newChat.addEventListener('click', () => {
+    const title = prompt('Titolo della nuova conversazione:', 'Nuova conversazione') || 'Nuova conversazione';
+    const conv = {
+      id: 'conv-' + Date.now(),
+      title,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      history: []
+    };
+    conversations.unshift(conv);
+    activeConversationId = conv.id;
+    rebuildConversationHistoryFromActive();
+    saveConversations();
+    renderChatList();
+    renderActiveConversation();
+  });
+
+  searchChats.addEventListener('input', () => {
+    const q = searchChats.value.toLowerCase();
+    chatList.querySelectorAll('.chat-item').forEach(item => {
+      const name = item.querySelector('.name').textContent.toLowerCase();
+      item.style.display = name.includes(q) ? '' : 'none';
+    });
+  });
+
+  async function handleSend() {
+    const text = chatInput.value.trim();
+    if (!text) return;
+
+    addMessage(text, true);
+    chatInput.value = "";
+    chatInput.focus();
+    sendBtn.disabled = true;
+
+    const loading = document.createElement('div');
+    loading.className = 'bubble';
+    loading.textContent = "Sto pensando…";
+    chatArea.appendChild(loading);
+    chatArea.scrollTop = chatArea.scrollHeight;
+
+    try {
+      const reply = await continueConversation(text);
+      loading.remove();
+      addMessage(reply, false);
+    } catch (err) {
+      console.error(err);
+      loading.remove();
+      addMessage("Errore Gemini: " + err.message, false);
+    }
+
+    sendBtn.disabled = false;
+  }
+
+  sendBtn.addEventListener('click', handleSend);
+  chatInput.addEventListener('keydown', e=>{
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+
+  // bootstrap iniziale
+  (async () => {
+    // La KB è caricata sincronicamente tramite il tag <script>
+    loadConversations();
+    renderChatList();
+    renderActiveConversation();
+  })();
+
+})();
+
+</script>
+</body>
+</html>

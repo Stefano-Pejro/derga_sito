@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DERGA · Segnalazione non qualità Chatbot</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#0f1829; --border:#1e2a44; --text:#e9eef7;
+    --muted:#a9b4c8; --primary:#3b82f6; --highlight:#204d96;
+    --radius:14px; --shadow:0 10px 30px rgba(0,0,0,.35); --sidebar:#0a1430;
+    --red:#ef4444; --orange:#f59e0b; --yellow:#fbbf24; --green:#10b981;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--text); font-family:"Inter",system-ui,sans-serif;
+    display:flex; flex-direction:column; align-items:center; min-height:100vh; padding:24px;
+  }
+  header{
+    width:100%; max-width:1200px; display:flex; justify-content:center; align-items:center;
+    background:var(--shadow); padding:20px 0; border-radius:12px 12px 0 0; box-shadow:var(--shadow);
+  }
+  header img{height:70px}
+  main{ width:100%; max-width:1200px; margin-top:20px; display:grid; grid-template-columns: 1fr; gap:20px; }
+  .panel{
+    background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+    padding:18px; box-shadow:var(--shadow);
+  }
+  .panel-header{
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:1px solid rgba(255,255,255,.08); padding-bottom:10px; margin-bottom:14px;
+  }
+  .panel-title{ font-size:18px; font-weight:600; color:var(--text) }
+  .muted{ color:var(--muted); font-size:13px }
+  .row{ display:grid; grid-template-columns: 1fr 1fr; gap:12px }
+  @media (max-width:800px){ .row{ grid-template-columns:1fr } }
+
+  .field{ margin-bottom:12px }
+  .label{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:14px }
+  .input, .select, .btn, .textarea{
+    background:#101a2e; color:var(--text); border:1px solid var(--border);
+    border-radius:10px; padding:12px; font-size:15px; width:100%;
+  }
+  .textarea{ min-height:120px; resize:vertical; }
+  .btn{ cursor:pointer }
+  .btn.primary{ background:#18335a; border-color:#2b5aa6 }
+  .btn.primary:hover{ background:var(--primary) }
+  .btn.ghost{ background:transparent; border-color:rgba(255,255,255,.18) }
+  .btn.ghost:hover{ border-color:#2b5aa6; background:#132548 }
+
+  .note{ border:1px dashed rgba(255,255,255,.18); border-radius:10px; padding:12px; background:#0f1f3a; }
+  .help{ font-size:12px; color:var(--muted); margin-top:6px }
+
+  .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+  .chip{
+    padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16);
+    background:#0e1c35; font-size:13px; cursor:pointer; user-select:none;
+  }
+  .chip.active{ border-color:#2b5aa6; background:#162b54 }
+
+  /* colori severità */
+  .sev{ display:inline-flex; align-items:center; gap:6px; padding:8px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:#0e1c35; cursor:pointer; }
+  .sev input{ display:none }
+  .sev.critico{ border-color: rgba(239,68,68,.35) }
+  .sev.alto{ border-color: rgba(245,158,11,.35) }
+  .sev.medio{ border-color: rgba(251,191,36,.35) }
+  .sev.basso{ border-color: rgba(16,185,129,.35) }
+  .sev.active{ outline:2px solid #2b5aa6 }
+
+  .status{
+    display:flex; gap:8px; align-items:center; font-size:13px; color:#cfe2ff;
+    background:#0d1f3a; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:10px; margin-bottom:12px;
+  }
+
+  .flex{ display:flex; gap:8px; align-items:center }
+  .right{ margin-left:auto }
+  .preview{ white-space:pre-wrap; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:13px; background:#0c1a2a; border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:12px; color:#e9eef7; max-height:260px; overflow:auto }
+  footer{
+    width:100%; max-width:1200px; margin-top:20px; padding:10px 0; text-align:center; color:#dbe4f3; border-top:1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+  
+
+  <main>
+    <section class="panel" aria-labelledby="tit-form">
+      <div class="panel-header">
+        <h2 id="tit-form" class="panel-title">Segnala un problema del chatbot</h2>
+        <span class="muted">Aiutaci a migliorare: descrivi cosa non ha funzionato</span>
+      </div>
+
+      <div class="status">🔒 I dati inviati sono trattati secondo le policy interne. Evita PII non necessaria.</div>
+
+      <form id="ncForm" novalidate>
+        <!-- 1. Descrizione -->
+        <div class="field">
+          <div class="label">
+            <label for="descrizione">Descrizione chiara dell’anomalia *</label>
+            <small class="muted">Esempi: errore nel contenuto; lentezza; link non funzionante</small>
+          </div>
+          <textarea id="descrizione" class="textarea" name="descrizione" minlength="20" required
+            placeholder="Spiega cosa hai fatto, cosa ti aspettavi e cosa è successo."></textarea>
+          <div class="help">Minimo 20 caratteri. Non inserire dati personali sensibili.</div>
+        </div>
+
+        <!-- 2. Allegati / link schermata -->
+        <div class="row">
+          <div class="field">
+            <div class="label">
+              <label for="screenshot">Screenshot (opzionale)</label>
+              <small class="muted">PNG, JPG, PDF – max 5 file</small>
+            </div>
+            <input id="screenshot" class="input" type="file" multiple accept=".png,.jpg,.jpeg,.pdf" />
+            <div class="help">Puoi trascinare i file qui sopra.</div>
+          </div>
+          <div class="field">
+            <div class="label">
+              <label for="linkScreen">Link alla schermata (opzionale)</label>
+              <small class="muted">URL completo (es. https://…)</small>
+            </div>
+            <input id="linkScreen" class="input" type="url" placeholder="https://intranet/pagina" />
+          </div>
+        </div>
+
+        <!-- 3. Categoria -->
+        <div class="field">
+          <div class="label"><label for="categoria">Categoria del problema *</label></div>
+          <div class="chips" role="group" aria-labelledby="categoria">
+            <label class="chip" data-val="Contenuti e Policy">Contenuti e Policy</label>
+            <label class="chip" data-val="Automazioni e API">Automazioni e API</label>
+            <label class="chip" data-val="Sicurezza e Privacy">Sicurezza e Privacy</label>
+          </div>
+          <input type="hidden" id="categoria" name="categoria" required />
+          <div class="help">Scegli l’ambito più coerente con il problema.</div>
+        </div>
+
+        <!-- 4. Severità -->
+        <div class="field">
+          <div class="label"><span>Livello di severità *</span></div>
+          <div class="chips" role="radiogroup" aria-label="Severità">
+            <label class="sev critico"><input type="radio" name="severity" value="Critico" /> Critico</label>
+            <label class="sev alto"><input type="radio" name="severity" value="Alto" /> Alto</label>
+            <label class="sev medio"><input type="radio" name="severity" value="Medio" /> Medio</label>
+            <label class="sev basso"><input type="radio" name="severity" value="Basso" /> Basso</label>
+          </div>
+          <div class="help">
+            Critico = blocco attività; Alto = forte impatto; Medio = impatto moderato; Basso = minore.
+          </div>
+        </div>
+
+        <!-- Azioni -->
+        <div class="field flex">
+          <button class="btn ghost" type="button" id="btnClear">Pulisci</button>
+          <div class="right flex">
+            <button class="btn ghost" type="button" id="btnPreview">Anteprima</button>
+            <button class="btn primary" type="submit" id="btnSubmit">Invia segnalazione</button>
+          </div>
+        </div>
+
+        <!-- Riepilogo -->
+        <div id="previewWrap" class="field" style="display:none">
+          <div class="label"><strong>Riepilogo dati pronti per l’invio</strong></div>
+          <pre id="preview" class="preview" aria-live="polite"></pre>
+          <div class="flex">
+            <button class="btn ghost" type="button" id="btnCopy">Copia JSON</button>
+            <span class="muted">Questo riepilogo è informativo. L’invio effettivo avviene lato server.</span>
+          </div>
+        </div>
+      </form>
+
+      <div id="toast" class="note" style="display:none; margin-top:10px;"></div>
+    </section>
+  </main>
+
+  <footer>© DERGA • Segnalazioni non qualità chatbot</footer>
+
+<script>
+(function(){
+  const form = document.getElementById('ncForm');
+  const categoriaHidden = document.getElementById('categoria');
+  const descr = document.getElementById('descrizione');
+  const files = document.getElementById('screenshot');
+  const link = document.getElementById('linkScreen');
+  const toast = document.getElementById('toast');
+  const previewWrap = document.getElementById('previewWrap');
+  const preview = document.getElementById('preview');
+
+  // Categoria chips
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      categoriaHidden.value = chip.dataset.val;
+    });
+  });
+
+  // Severità (radio pills)
+  document.querySelectorAll('.sev').forEach(p=>{
+    p.addEventListener('click', ()=>{
+      document.querySelectorAll('.sev').forEach(x=>x.classList.remove('active'));
+      p.classList.add('active');
+      p.querySelector('input')?.click();
+    });
+  });
+
+  // Pulisci form
+  document.getElementById('btnClear').addEventListener('click', ()=>{
+    form.reset();
+    categoriaHidden.value = '';
+    document.querySelectorAll('.chip,.sev').forEach(x=>x.classList.remove('active'));
+    previewWrap.style.display = 'none';
+  });
+
+  // Costruisce payload JSON (per debug/anteprima)
+  function buildPayload(){
+    const severityEl = form.querySelector('input[name="severity"]:checked');
+    const severity = severityEl ? severityEl.value : '';
+    const fNames = files?.files ? Array.from(files.files).slice(0,5).map(f=>({name:f.name, size:f.size})) : [];
+    return {
+      ts: new Date().toISOString(),
+      descrizione: (descr.value||'').trim(),
+      link_schermata: (link.value||'').trim(),
+      categoria: categoriaHidden.value || '',
+      severita: severity,
+      allegati: fNames
+    };
+  }
+
+  // Anteprima
+  document.getElementById('btnPreview').addEventListener('click', ()=>{
+    const payload = buildPayload();
+    preview.textContent = JSON.stringify(payload, null, 2);
+    previewWrap.style.display = 'block';
+  });
+
+  // Copia JSON
+  document.getElementById('btnCopy').addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(preview.textContent);
+      showToast('Riepilogo copiato negli appunti.');
+    }catch(e){
+      showToast('Impossibile copiare: consenti l’accesso agli appunti.', true);
+    }
+  });
+
+  // Invia (mock: valida e mostra conferma; integrare con fetch POST verso il backend)
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+
+    // Validazioni minime
+    const severity = form.querySelector('input[name="severity"]:checked');
+    if ((descr.value||'').trim().length < 20){
+      descr.focus(); return showToast('La descrizione deve avere almeno 20 caratteri.', true);
+    }
+    if (!categoriaHidden.value){
+      return showToast('Seleziona una categoria del problema.', true);
+    }
+    if (!severity){
+      return showToast('Seleziona il livello di severità.', true);
+    }
+
+    // Esempio chiamata (scommenta e imposta endpoint)
+    // const payload = buildPayload();
+    // const res = await fetch('/api/non-conformities', {
+    //   method:'POST',
+    //   headers:{ 'Content-Type':'application/json' },
+    //   body: JSON.stringify(payload)
+    // });
+    // if (!res.ok) return showToast('Errore durante l’invio. Riprova.', true);
+
+    // Mock successo
+    const ticketId = 'NC-' + Math.random().toString(36).slice(2,7).toUpperCase();
+    showToast(`Segnalazione inviata. ID: ${ticketId}. Grazie!`);
+    const payload = buildPayload();
+    preview.textContent = JSON.stringify(payload, null, 2);
+    previewWrap.style.display = 'block';
+    form.reset();
+    categoriaHidden.value = '';
+    document.querySelectorAll('.chip,.sev').forEach(x=>x.classList.remove('active'));
+  });
+
+  function showToast(msg, error=false){
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    toast.style.borderColor = error ? 'rgba(239,68,68,.45)' : 'rgba(43,90,166,.55)';
+    toast.style.background = error ? '#2a1320' : '#0f1f3a';
+    setTimeout(()=>{ toast.style.display = 'none'; }, 4000);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DERGA · Questionario migliorativo (multi-pagina)</title>
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#0f1829; --panel2:#0f1a2a; --border:#1e2a44;
+    --text:#e9eef7; --muted:#a9b4c8; --primary:#3b82f6;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:#0b1220; color:var(--text); font-family:"Inter",system-ui,sans-serif;
+    display:flex; align-items:flex-start; justify-content:center; padding:10px;
+    font-size:14px; line-height:1.25;
+  }
+  .wrap{width:100%; max-width:900px}
+
+  /* (stili header lasciati ma non usati) */
+  header{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:8px 10px; border:1px solid var(--border); background:#0f1829; border-radius:10px;
+    margin-bottom:8px;
+  }
+  .brand{display:flex; align-items:center; gap:8px}
+  .brand img{height:32px}
+  .title{font-weight:700; font-size:16px; line-height:1.1}
+  .pillz{display:flex; gap:6px; flex-wrap:wrap}
+  .pill{display:inline-flex; align-items:center; gap:6px; background:#0f2038; border:1px solid #223358; border-radius:999px; padding:4px 8px; font-size:12px; color:#cfe2ff}
+
+  main.panel{background:#0f1829; border:1px solid var(--border); border-radius:10px; padding:10px}
+  .legend-sticky{background:#0f2038; border:1px solid #223358; border-radius:8px; padding:6px 8px; font-size:12px; color:#cfe2ff; margin-bottom:8px}
+
+  .section{background:#0f1a2a; border:1px solid rgba(255,255,255,.12); border-radius:8px; padding:10px; margin-bottom:8px}
+  .section h2{font-size:14px; margin-bottom:6px}
+
+  .row{display:grid; grid-template-columns: 1fr auto; gap:8px; align-items:center; margin:6px 0}
+  .opts{display:flex; gap:6px; flex-wrap:wrap}
+  .opts label{display:inline-flex; gap:6px; align-items:center; background:#0d1c3a; border:1px solid #24355b; border-radius:8px; padding:4px 8px; font-size:13px; cursor:pointer}
+  .input{width:100%; padding:8px 10px; background:#101a2e; color:#e9eef7; border:1px solid #24355b; border-radius:8px; font-size:13px}
+  .tarea{width:100%; min-height:64px; background:#101a2e; color:#e9eef7; border:1px solid #24355b; border-radius:8px; padding:8px 10px; font-size:13px}
+
+  .likert{width:100%; border-collapse:separate; border-spacing:0 6px; font-size:13px}
+  .likert thead th{font-size:11px; color:#cfe2ff; padding:4px}
+  .likert tbody tr{background:#0f1f3d; border:1px solid rgba(255,255,255,.12)}
+  .likert tbody td{padding:6px 8px}
+  .likert tbody td:first-child{border-top-left-radius:8px; border-bottom-left-radius:8px}
+  .likert tbody td:last-child{border-top-right-radius:8px; border-bottom-right-radius:8px}
+  .center{text-align:center}
+  input[type="radio"], input[type="checkbox"]{transform:scale(0.9)}
+
+  .muted{color:#a9b4c8; font-size:12px}
+
+  /* wizard pages */
+  .page{display:none}
+  .page.active{display:block}
+  .steps-indicator{display:flex; gap:4px; margin-bottom:8px; flex-wrap:wrap; font-size:11px}
+  .step-dot{padding:3px 8px; border-radius:999px; border:1px solid #24355b; color:#a9b4c8}
+  .step-dot.active{background:#3b82f6; color:#fff; border-color:#3b82f6}
+
+  .nav-row{display:flex; justify-content:space-between; gap:8px; margin-top:8px}
+  .nav-row-right{margin-left:auto; display:flex; gap:8px}
+  .btn{background:#18335a; border:1px solid #2b5aa6; color:#fff; border-radius:8px; padding:8px 12px; cursor:pointer; font-size:13px}
+  .btn[disabled]{opacity:.4; cursor:default}
+  .btn:hover:not([disabled]){background:#3b82f6}
+  .error{color:#ffb4b4; font-size:12px; margin-top:4px}
+  .ok{color:#a7f3d0; font-size:12px; margin-top:4px}
+
+  @page{ size: A4 portrait; margin: 12mm; }
+  @media print{
+    body{background:#fff; color:#000; padding:0; font-size:11px}
+    .wrap{max-width:none}
+    header, main.panel, .section{background:#fff; border:1px solid #999}
+    .legend-sticky{background:#f5f5f5; border-color:#bbb; color:#000}
+    .opts label{background:#fff; border-color:#bbb}
+    .input, .tarea{background:#fff; color:#000; border-color:#bbb}
+    .likert tbody tr{background:#fff; border-color:#bbb}
+    .btn, .nav-row, #btnDownload, #btnPrint{display:none !important}
+    .steps-indicator{display:none}
+    .page{display:block}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header rimosso -->
+
+    <main class="panel">
+      <div class="legend-sticky">
+      Livelli di soddisfazione:  1: Per niente · 2: Poco · 3: Indifferente · 4: Molto · 5: Moltissimo · N/A: Non applicabile
+      </div>
+
+      <div class="steps-indicator" id="stepsIndicator">
+        <!-- indicatori riempiti via JS -->
+      </div>
+
+      <form id="surveyForm" novalidate>
+
+        <!-- PAGINA 1 – A -->
+        <div class="page active" data-step="1">
+          <section class="section">
+            <h2>A. Informazioni d’uso</h2>
+
+            <div class="row">
+              <label>Lingua utilizzata</label>
+              <div class="opts">
+                <label><input type="radio" name="lingua" value="italiano" checked> Italiano</label>
+                <label><input type="radio" name="lingua" value="inglese"> Inglese</label>
+                <label><input type="radio" name="lingua" value="entrambe"> Entrambe</label>
+              </div>
+            </div>
+
+            <div class="row">
+              <label><strong>Frequenza di utilizzo del chatbot</strong></label>
+              <div class="opts">
+                <label><input type="radio" name="freq" value="1" required> 1</label>
+                <label><input type="radio" name="freq" value="2"> 2</label>
+                <label><input type="radio" name="freq" value="3"> 3</label>
+                <label><input type="radio" name="freq" value="4"> 4</label>
+                <label><input type="radio" name="freq" value="5"> 5</label>
+                <label><input type="radio" name="freq" value="NA"> N/A</label>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:8px; align-items:start">
+              <label><strong>Aree / motivazioni di utilizzo</strong></label>
+              <div>
+                <div class="opts" aria-label="Aree utilizzate">
+                  <label><input type="checkbox" name="asked" value="ACCESSI_IT"> Accessi IT</label>
+                  <label><input type="checkbox" name="asked" value="PROCEDURE_HR"> Procedure HR</label>
+                  <label><input type="checkbox" name="asked" value="POLICY_AZIENDALI"> Policy aziendali</label>
+                  <label><input type="checkbox" name="asked" value="WORKFLOW_MODULI"> Workflow/Moduli</label>
+                  <label><input type="checkbox" name="asked" value="CULTURA_AZIENDALE"> Cultura aziendale</label>
+                </div>
+                <input class="input" type="text" name="asked_altro" placeholder="Altro (specificare)..." style="margin-top:6px">
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PAGINA 2 – B -->
+        <div class="page" data-step="2">
+          <section class="section">
+            <h2>B. Criteri di qualità del chatbot</h2>
+            <table class="likert">
+              <thead>
+                <tr>
+                  <th>Voce</th>
+                  <th class="center">1</th>
+                  <th class="center">2</th>
+                  <th class="center">3</th>
+                  <th class="center">4</th>
+                  <th class="center">5</th>
+                  <th class="center">N/A</th>
+                </tr>
+              </thead>
+              <tbody id="likertB"></tbody>
+            </table>
+          </section>
+        </div>
+
+        <!-- PAGINA 3 – C -->
+        <div class="page" data-step="3">
+          <section class="section">
+            <h2>C. Multilingua, selezionare N/A se si usa solo una lingua</h2>
+            <table class="likert"><tbody id="likertC"></tbody></table>
+          </section>
+        </div>
+
+        <!-- PAGINA 4 – D -->
+        <div class="page" data-step="4">
+          <section class="section">
+            <h2>D. Esito complessivo</h2>
+            <table class="likert"><tbody id="likertD"></tbody></table>
+          </section>
+        </div>
+
+        <!-- PAGINA 5 – E -->
+        <div class="page" data-step="5">
+          <section class="section">
+            <h2>E. Quali dimensioni hanno pesato di più sul tuo giudizio complessivo? Seleziona al massimo tre voci.</h2>
+            <div class="opts" id="reasons">
+              <label><input type="checkbox" name="reasons" value="ACCESSI_IT_STRUMENTI"> Accessi/IT & Strumenti</label>
+              <label><input type="checkbox" name="reasons" value="PROCEDURE_HR_AMM"> Procedure HR & Amministrazione</label>
+              <label><input type="checkbox" name="reasons" value="POLICY_RIFERIMENTI"> Policy & Riferimenti</label>
+              <label><input type="checkbox" name="reasons" value="QUALITA_CONTENUTI"> Qualità dei contenuti</label>
+              <label><input type="checkbox" name="reasons" value="VELOCITA_PERFORMANCE"> Velocità & Performance</label>
+              <label><input type="checkbox" name="reasons" value="USABILITA_SEMPLICITA"> Usabilità & Semplicità</label>
+              <label><input type="checkbox" name="reasons" value="AUTOMAZIONI_INTEGRAZIONI"> Automazioni & Integrazioni</label>
+              <label><input type="checkbox" name="reasons" value="MULTILINGUA_TRADUZIONI"> Multilingua & Traduzioni</label>
+              <label><input type="checkbox" name="reasons" value="TONO_CORTESIA"> Tono & Cortesia</label>
+              <label><input type="checkbox" name="reasons" value="MEMORIA_CONTESTO"> Memoria conversazione & contesto</label>
+              <label><input type="checkbox" name="reasons" value="SICUREZZA_PRIVACY"> Sicurezza & Privacy</label>
+            </div>
+            <div class="muted" id="reasonMsg" style="margin-top:4px">0/3 selezionati</div>
+            <input class="input" type="text" name="reasons_altro" placeholder="Altro :" style="margin-top:6px">
+          </section>
+        </div>
+
+        <!-- PAGINA 6 – F -->
+        <div class="page" data-step="6">
+          <section class="section">
+            <h2>F. In una frase: cosa miglioreresti?</h2>
+            <textarea class="tarea" name="improve" rows="2"></textarea>
+          </section>
+        </div>
+
+        <!-- PAGINA 7 – G -->
+        <div class="page" data-step="7">
+          <section class="section">
+            <h2>G. In una frase: cosa ha funzionato peggio?</h2>
+            <textarea class="tarea" name="worst" rows="2"></textarea>
+          </section>
+        </div>
+
+        <!-- PAGINA 8 – H -->
+        <div class="page" data-step="8">
+          <section class="section">
+            <h2>H. Consenso, facoltativo</h2>
+            <div class="row">
+              <label>Possiamo contattarti per un follow-up?</label>
+              <div class="opts">
+                <label><input type="radio" name="consenso" value="SI"> SI</label>
+                <label><input type="radio" name="consenso" value="NO" checked> NO</label>
+              </div>
+            </div>
+          </section>
+
+          <div class="nav-row">
+            <button type="button" class="btn" id="btnPrevFinal">Indietro</button>
+            <div class="nav-row-right">
+              <button type="button" class="btn" id="btnDownload">Scarica risposte</button>
+              <button type="button" class="btn" id="btnPrint">Stampa</button>
+              <button type="submit" class="btn">Invia</button>
+            </div>
+          </div>
+          <div id="formMsg" class="muted" style="margin-top:6px"></div>
+        </div>
+
+        <!-- NAVIGAZIONE (per le pagine 1-7) -->
+        <div class="nav-row" id="pagerNav">
+          <button type="button" class="btn" id="btnPrev">Indietro</button>
+          <button type="button" class="btn" id="btnNext">Avanti</button>
+        </div>
+
+        <input type="hidden" name="user_id" id="hidUserId" value="U12345">
+        <input type="hidden" name="user_role" id="hidUserRole" value="Consultant">
+      </form>
+    </main>
+  </div>
+
+<script>
+  // Dati utente
+  const user = { id: 'U12345', name: 'Mario Rossi', role: 'Consultant' };
+  // valorizzo solo i campi hidden, niente header
+  document.getElementById('hidUserId').value = user.id;
+  document.getElementById('hidUserRole').value = user.role;
+
+  // Likert – qualità, multilingua, esito
+  const likertB = [
+    ['copertura','Copertura. Gli argomenti di cui ho bisogno sono coperti dal chatbot.'],
+    ['profondita','Profondità. Il contenuto offre il giusto livello di dettaglio.'],
+    ['correttezza','Correttezza. Le informazioni sono conformi alle policy.'],
+    ['riferimenti','Riferimenti. I rimandi a wiki/policy sono affidabili.'],
+    ['linkok','Link. I link forniti sono funzionanti e aggiornati.'],
+    ['chiarezza','Chiarezza. Le risposte sono facili da capire.'],
+    ['tono','Tono. Il tono è professionale e adatto al contesto.'],
+    ['velocita','Velocità. La velocità di risposta è adeguata.'],
+    ['automazioni','Automazioni. Il chatbot attiva workflow necessari.'],
+    ['autonomia','Autonomia. Riesco a risolvere senza contattare HR/IT.'],
+    ['memoria','Memoria conversazionale. Il chatbot ricorda il contesto.'],
+  ];
+  const likertC = [['qualita_en','In inglese la qualità è simile all’italiano']];
+  const likertD = [
+    ['soddisfazione','Sono soddisfatto/a complessivamente del chatbot.'],
+    ['facilita','Completare le mie attività col chatbot è stato facile?'],
+    ['nps','Consiglierei l’uso del chatbot a un collega.'],
+  ];
+
+  function rowMarkup(name,label,group){
+    return `
+      <tr>
+        <td>${label}</td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="1" required></td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="2"></td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="3"></td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="4"></td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="5"></td>
+        <td class="center"><input type="radio" name="${group}_${name}" value="NA"></td>
+      </tr>`;
+  }
+  document.getElementById('likertB').innerHTML = likertB.map(([n,l])=>rowMarkup(n,l,'B')).join('');
+  document.getElementById('likertC').innerHTML = likertC.map(([n,l])=>rowMarkup(n,l,'C')).join('');
+  document.getElementById('likertD').innerHTML = likertD.map(([n,l])=>rowMarkup(n,l,'D')).join('');
+
+  // lingua italiana → preimposta N/A se necessario
+  document.querySelectorAll('input[name="lingua"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      if (r.checked && r.value==='italiano') {
+        const na = document.querySelector('#likertC input[value="NA"]');
+        if (na) na.checked = true;
+      }
+    });
+  });
+
+  // max 3 motivi (pagina E)
+  const reasonsWrap = document.getElementById('reasons');
+  const reasonMsg = document.getElementById('reasonMsg');
+  function updateReasons(){
+    const count = reasonsWrap.querySelectorAll('input[name="reasons"]:checked').length;
+    reasonMsg.textContent = `${count}/3 selezionati`;
+    reasonMsg.className = count>3 ? 'error' : 'muted';
+    reasonsWrap.querySelectorAll('input[name="reasons"]').forEach(cb=>{
+      if (count>=3 && !cb.checked) cb.disabled = true;
+      else cb.disabled = false;
+    });
+  }
+  reasonsWrap.addEventListener('change', updateReasons);
+  updateReasons();
+
+  // Wizard logica
+  const pages = Array.from(document.querySelectorAll('.page'));
+  const totalSteps = pages.length;
+  let currentStep = 1;
+
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  const btnPrevFinal = document.getElementById('btnPrevFinal');
+  const pagerNav = document.getElementById('pagerNav');
+  const stepsIndicator = document.getElementById('stepsIndicator');
+
+  // indicatori step
+  function renderSteps(){
+    stepsIndicator.innerHTML = '';
+    for (let i=1;i<=totalSteps;i++){
+      const span = document.createElement('span');
+      span.className = 'step-dot'+(i===currentStep?' active':'');
+      span.textContent = i;
+      stepsIndicator.appendChild(span);
+    }
+  }
+
+  function showStep(step){
+    currentStep = step;
+    pages.forEach(p=>{
+      p.classList.toggle('active', Number(p.dataset.step)===currentStep);
+    });
+    renderSteps();
+
+    // nav inferiore
+    if (currentStep === totalSteps){
+      pagerNav.style.display = 'none';
+      btnPrevFinal.style.display = 'inline-block';
+    } else {
+      pagerNav.style.display = 'flex';
+      btnPrevFinal.style.display = 'none';
+    }
+    btnPrev.disabled = (currentStep === 1);
+  }
+
+  btnPrev.addEventListener('click', ()=> showStep(Math.max(1, currentStep-1)));
+  btnNext.addEventListener('click', ()=> showStep(Math.min(totalSteps, currentStep+1)));
+  btnPrevFinal.addEventListener('click', ()=> showStep(totalSteps-1));
+
+  renderSteps();
+
+  // utilità raccolta dati
+  function collectFormData(form){
+    const data = {};
+    new FormData(form).forEach((v,k)=>{
+      if (data[k]){ if (!Array.isArray(data[k])) data[k]=[data[k]]; data[k].push(v);}
+      else data[k]=v;
+    });
+    return data;
+  }
+  function download(filename, text){
+    const a=document.createElement('a');
+    a.href='data:application/json;charset=utf-8,'+encodeURIComponent(text);
+    a.download=filename; a.click();
+  }
+
+  document.getElementById('btnDownload')?.addEventListener('click', ()=>{
+    const data = collectFormData(document.getElementById('surveyForm'));
+    download(`survey_${user.id}_${Date.now()}.json`, JSON.stringify(data,null,2));
+  });
+  document.getElementById('btnPrint')?.addEventListener('click', ()=> window.print());
+
+  document.getElementById('surveyForm').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if (reasonsWrap.querySelectorAll('input[name="reasons"]:checked').length>3){
+      document.getElementById('formMsg').textContent = 'Seleziona al massimo 3 motivi.';
+      document.getElementById('formMsg').className = 'error';
+      showStep(5);
+      return;
+    }
+    const payload = collectFormData(e.target);
+    document.getElementById('formMsg').textContent = 'Grazie! Le risposte sono state inviate.';
+    document.getElementById('formMsg').className = 'ok';
+    console.log('Survey payload', payload);
+  });
+</script>
+</body>
+</html>

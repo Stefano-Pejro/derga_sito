@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<title>Calendario Settimanale Interattivo</title>
+<style>
+    :root {
+        --bg: #0b1220; --panel: #0f1829; --border: #1e2a44; --text: #e9eef7;
+        --primary: #3b82f6; --danger: #ef4444; --input-bg: #101a2e;
+        --radius: 10px;
+        --time-col-width: 50px; /* Larghezza colonna oraria */
+    }
+    body {
+        font-family: sans-serif;
+        padding: 15px; margin: 0; display: flex; gap: 15px; height: 100vh;
+        font-size: 13px;
+        background: var(--bg); color: var(--text);
+    }
+    .main-grid {
+        display: grid; 
+        /* Rapporto di divisione: 4 parti al calendario, 1 parte alla sidebar (minimo 250px) */
+        grid-template-columns: 4fr minmax(250px, 1fr); 
+        gap: 15px; 
+        width: 100%;
+        max-height: 100%;
+    }
+    .calendar-container {
+        display: flex; flex-direction: column; overflow: hidden;
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 10px;
+    }
+    .sidebar {
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: var(--radius); padding: 15px;
+        overflow-y: auto; 
+    }
+    .week-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        padding-left: var(--time-col-width); 
+    }
+    .week-days {
+        display: grid; 
+        grid-template-columns: var(--time-col-width) repeat(7, 1fr); 
+        text-align: center; 
+        font-weight: bold; 
+        padding-bottom: 5px;
+        border-bottom: 1px solid var(--border);
+    }
+    .week-days > div:first-child { 
+        text-align: left; 
+        border-right: 1px solid var(--border);
+    }
+
+    .calendar-scroll {
+        overflow-y: auto;
+        flex-grow: 1; /* Massimizza l'altezza disponibile */
+        padding-top: 5px;
+        height: 100%; /* Forza il riempimento verticale */
+        /* max-height rimosso */
+    }
+    .calendar-body-wrap {
+        display: grid;
+        grid-template-columns: var(--time-col-width) repeat(7, 1fr);
+        /* min-height rimosso */
+    }
+    .time-scale {
+        /* height rimosso */
+        border-right: 1px solid var(--border);
+        position: relative;
+        font-size: 10px;
+        color: var(--muted);
+        text-align: right;
+    }
+    .time-slot {
+        position: absolute;
+        width: 100%;
+        /* height: 30px; e top: 0; saranno gestiti in JS con calcolo dinamico */
+        top: 0;
+        transform: translateY(-50%);
+        padding-right: 5px;
+    }
+
+    .day-column {
+        /* height rimosso */
+        border-right: 1px solid rgba(255,255,255,0.05);
+        position: relative;
+        background-image: 
+            linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+        /* background-size sarà gestito in JS con calcolo dinamico */
+        background-repeat: repeat-y;
+    }
+    .day-column:first-child { 
+        border-left: 1px solid var(--border); 
+    }
+    .day-column:last-child { border-right: none; }
+    
+    .event {
+        background: var(--primary); 
+        color: white; 
+        border-radius: 4px;
+        padding: 1px 3px; 
+        margin: 1px 0; 
+        font-size: 9px;
+        
+        overflow: hidden; 
+        cursor: pointer; 
+        position: absolute;
+        
+        box-sizing: border-box; 
+        box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        z-index: 10;
+        transition: transform 0.2s;
+        line-height: 1.1; 
+    }
+    .event strong { 
+        display: block; 
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis; 
+        font-weight: 600;
+    }
+    .event:hover {
+        transform: scale(1.02);
+    }
+    
+    /* STILE BARRA ORA CORRENTE */
+    .current-time-bar {
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background-color: var(--danger); 
+        z-index: 20; 
+        pointer-events: none; 
+    }
+    .current-time-bar::before {
+        content: '';
+        position: absolute;
+        left: -5px; 
+        top: -4px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--danger);
+    }
+    
+    /* Form */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; margin-bottom: 5px; font-weight: 500; }
+    .input, .textarea {
+        width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+        background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    .input:focus, .textarea:focus { border-color: var(--primary); outline: none; }
+    .btn {
+        padding: 8px 15px; border-radius: 8px; cursor: pointer; border: none;
+        font-weight: 600; font-size: 13px; margin-top: 10px;
+        transition: background 0.2s;
+    }
+    .btn.primary { background: var(--primary); color: white; }
+    .btn.primary:hover { background: var(--primary); filter: brightness(1.1); }
+    .btn.danger { background: var(--danger); color: white; }
+    .btn.danger:hover { background: var(--danger); filter: brightness(1.1); }
+    .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn.ghost:hover { background: rgba(255,255,255,0.1); }
+    
+    .file-sync {
+        margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border);
+    }
+    .file-sync p { margin-bottom: 10px; font-weight: 500; }
+
+    /* Modal Styles */
+    .modal {
+        display: none; position: fixed; z-index: 100; left: 0; top: 0;
+        width: 100%; height: 100%; overflow: auto;
+        background-color: rgba(0,0,0,0.6); 
+    }
+    .modal-content {
+        background-color: var(--panel); margin: 10% auto; padding: 20px;
+        border: 1px solid var(--border); width: 400px;
+        border-radius: var(--radius);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .modal-header {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;
+    }
+    .modal-close {
+        color: var(--muted); font-size: 28px; font-weight: bold;
+        cursor: pointer; transition: color 0.2s;
+    }
+    .modal-close:hover, .modal-close:focus { color: var(--text); text-decoration: none; }
+    .modal-footer {
+        display: flex; justify-content: space-between; margin-top: 20px;
+        padding-top: 15px; border-top: 1px solid var(--border);
+    }
+    .modal-footer .btn { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="main-grid">
+    <div class="calendar-container">
+        <div class="week-header">
+            <button class="btn ghost" onclick="changeWeek(-1)">← Precedente</button>
+            <h2 id="currentWeekTitle">Settimana Corrente</h2>
+            <button class="btn ghost" onclick="changeWeek(1)">Avanti →</button>
+        </div>
+        <div id="weekDaysHeader" class="week-days">
+            </div>
+        <div id="calendarScroll" class="calendar-scroll">
+            <div id="calendarBodyWrap" class="calendar-body-wrap">
+                <div id="timeScale" class="time-scale"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <h3>➕ Aggiungi Evento</h3>
+        <form id="eventForm">
+            <div class="field">
+                <label for="title">Titolo *</label>
+                <input type="text" id="title" class="input" required />
+            </div>
+            <div class="field">
+                <label for="date">Data *</label>
+                <input type="date" id="date" class="input" required />
+            </div>
+            <div class="field">
+                <label for="start_time">Ora Inizio *</label>
+                <input type="time" id="start_time" class="input" required value="09:00" />
+            </div>
+            <div class="field">
+                <label for="end_time">Ora Fine *</label>
+                <input type="time" id="end_time" class="input" required value="10:00" />
+            </div>
+            <div class="field">
+                <label for="description">Descrizione</label>
+                <textarea id="description" class="textarea"></textarea>
+            </div>
+            <button type="submit" class="btn primary" id="btnSaveEvent">Salva Evento</button>
+        </form>
+
+        <div class="file-sync">
+            <h3>🗃️ Backup & Ripristino</h3>
+            <p>Il calendario si salva **automaticamente** nel browser. Usa queste opzioni per fare un backup o ripristinare i dati.</p>
+            <button type="button" class="btn ghost" onclick="saveEventsToFile()">Scarica Backup (JSON)</button>
+            <input type="file" id="loadFileInput" accept=".json" style="display:none;" onchange="loadEventsFromFile(event)" />
+            <button type="button" class="btn ghost" onclick="document.getElementById('loadFileInput').click()">Carica Backup (JSON)</button>
+        </div>
+    </div>
+    </div>
+
+<div id="eventModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modalTitle">Modifica Evento</h3>
+      <span class="modal-close" onclick="closeModal()">&times;</span>
+    </div>
+
+    <form id="editEventForm">
+        <input type="hidden" id="editEventId">
+        <div class="field">
+            <label for="editTitle">Titolo *</label>
+            <input type="text" id="editTitle" class="input" required />
+        </div>
+        <div class="field">
+            <label for="editDate">Data *</label>
+            <input type="date" id="editDate" class="input" required />
+        </div>
+        <div class="field">
+            <label for="editStartTime">Ora Inizio *</label>
+            <input type="time" id="editStartTime" class="input" required />
+        </div>
+        <div class="field">
+            <label for="editEndTime">Ora Fine *</label>
+            <input type="time" id="editEndTime" class="input" required />
+        </div>
+        <div class="field">
+            <label for="editDescription">Descrizione</label>
+            <textarea id="editDescription" class="textarea"></textarea>
+        </div>
+        
+        <div class="modal-footer">
+            <button type="button" class="btn danger" onclick="deleteEvent()">Elimina</button>
+            <div>
+                <button type="button" class="btn ghost" onclick="closeModal()">Annulla</button>
+                <button type="submit" class="btn primary">Salva Modifiche</button>
+            </div>
+        </div>
+    </form>
+  </div>
+</div>
+<script src="eventi_data.js"></script> 
+
+<script>
+    let currentMonday = new Date();
+    let events = [];
+    const STORAGE_KEY = 'calendar_events_data';
+    const VISIBLE_HOURS = 11; // 19:00 - 8:00 = 11 ore
+
+    const eventModal = document.getElementById('eventModal');
+    const editEventForm = document.getElementById('editEventForm');
+
+    // --- UTILITY DATA ---
+
+    function getMonday(d) {
+        d = new Date(d);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1); 
+        const monday = new Date(d.getFullYear(), d.getMonth(), diff);
+        monday.setHours(0, 0, 0, 0);
+        return monday;
+    }
+
+    function formatDate(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function parseTime(dateStr, timeStr) {
+        const date = new Date(`${dateStr}T${timeStr}:00`);
+        return date.getTime(); 
+    }
+    
+    function getMinutesOfDay(dateStr, timeStr) {
+        const date = new Date(`${dateStr}T${timeStr}:00`);
+        const startOfDay = new Date(date);
+        startOfDay.setHours(0, 0, 0, 0);
+        return (date.getTime() - startOfDay.getTime()) / (1000 * 60);
+    }
+
+
+    // --- LOGICA DI PERSISTENZA (omessa per brevità) ---
+
+    function loadSavedUserEvents() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+            try { return JSON.parse(saved); } catch (error) { console.error("Errore nel parsing di localStorage. Dati utente persi.", error); }
+        }
+        return [];
+    }
+
+    function saveEventsToLocalStorage() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
+        console.log("Eventi salvati in localStorage.");
+    }
+    
+    function syncEvents() {
+        if (typeof INITIAL_CALENDAR_EVENTS === 'undefined') { events = loadSavedUserEvents(); return; }
+        const savedEvents = loadSavedUserEvents();
+        const staticEvents = INITIAL_CALENDAR_EVENTS;
+        const staticIds = new Set(staticEvents.map(e => e.id));
+        const finalEvents = [...staticEvents];
+
+        savedEvents.forEach(savedEvent => {
+            if (!staticIds.has(savedEvent.id)) { finalEvents.push(savedEvent); }
+        });
+        events = finalEvents;
+        saveEventsToLocalStorage();
+    }
+
+    // --- CRUD EVENTI (omessa per brevità) ---
+    
+    function openModal(eventId) {
+        const event = events.find(e => e.id === eventId);
+        if (!event) return;
+        document.getElementById('editEventId').value = event.id;
+        document.getElementById('editTitle').value = event.title;
+        document.getElementById('editDate').value = event.date;
+        document.getElementById('editStartTime').value = event.start_time;
+        document.getElementById('editEndTime').value = event.end_time;
+        document.getElementById('editDescription').value = event.description;
+        document.getElementById('modalTitle').textContent = `Modifica: ${event.title}`;
+        eventModal.style.display = 'block';
+    }
+
+    function closeModal() { eventModal.style.display = 'none'; }
+
+    function handleEditEvent(e) {
+        e.preventDefault();
+        const eventId = Number(document.getElementById('editEventId').value);
+        const index = events.findIndex(e => e.id === eventId);
+        if (index === -1) return;
+        const newDate = document.getElementById('editDate').value;
+        const newStartTime = document.getElementById('editStartTime').value;
+        const newEndTime = document.getElementById('editEndTime').value;
+        if (parseTime(newDate, newEndTime) <= parseTime(newDate, newStartTime)) { alert("L'ora di fine deve essere successiva all'ora di inizio."); return; }
+        events[index] = {
+            id: eventId,
+            title: document.getElementById('editTitle').value.trim(),
+            date: newDate,
+            start_time: newStartTime,
+            end_time: newEndTime,
+            description: document.getElementById('editDescription').value.trim()
+        };
+        saveEventsToLocalStorage(); 
+        renderCalendar();
+        closeModal();
+        alert("Evento modificato con successo!");
+    }
+
+    function deleteEvent() {
+        if (!confirm("Sei sicuro di voler eliminare questo evento? Se è un evento statico, verrà ripristinato al prossimo ricaricamento.")) return;
+        const eventId = Number(document.getElementById('editEventId').value);
+        events = events.filter(e => e.id !== eventId); 
+        saveEventsToLocalStorage();
+        renderCalendar();
+        closeModal();
+        alert("Evento eliminato.");
+    }
+
+    editEventForm.addEventListener('submit', handleEditEvent);
+    
+    window.onclick = function(event) {
+        if (event.target == eventModal) { closeModal(); }
+    }
+    
+    function saveEventsToFile() {
+        if (events.length === 0) { alert("Non ci sono eventi da salvare."); return; }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(events, null, 2));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "calendario_eventi.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+        alert("Eventi scaricati in calendario_eventi.json (backup manuale).");
+    }
+
+    function loadEventsFromFile(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const loadedEvents = JSON.parse(e.target.result);
+                if (Array.isArray(loadedEvents)) {
+                    events = loadedEvents;
+                    saveEventsToLocalStorage(); 
+                    if (events.length > 0) {
+                        events.sort((a, b) => parseTime(a.date, a.start_time) - parseTime(b.date, b.start_time));
+                        currentMonday = getMonday(new Date(events[0].date));
+                        alert(`Caricati ${loadedEvents.length} eventi e navigato alla settimana.`);
+                    } else {
+                        currentMonday = getMonday(new Date());
+                    }
+                    renderCalendar();
+                } else {
+                    alert("Errore nel formato del file: non è un array di eventi.");
+                }
+            } catch (error) {
+                alert("Errore nella lettura del file JSON: " + error.message);
+            }
+        };
+        reader.readAsText(file);
+    }
+
+
+    // --- FUNZIONE DI CALCOLO COLLISIONI (omessa per brevità) ---
+
+    function resolveOverlaps(dayEvents) {
+        if (dayEvents.length === 0) return [];
+        dayEvents.sort((a, b) => {
+            const startA = parseTime(a.date, a.start_time);
+            const startB = parseTime(b.date, b.start_time);
+            if (startA !== startB) return startA - startB;
+            return parseTime(b.date, b.end_time) - parseTime(a.date, a.end_time); 
+        });
+        const groups = []; 
+        dayEvents.forEach(event => {
+            let placed = false;
+            const eventStart = parseTime(event.date, event.start_time);
+            const eventEnd = parseTime(event.date, event.end_time);
+            for (const group of groups) {
+                let overlapsWithGroup = false;
+                for (const existingEvent of group) {
+                    const existingStart = parseTime(existingEvent.date, existingEvent.start_time);
+                    const existingEnd = parseTime(existingEvent.date, existingEvent.end_time);
+                    if (Math.max(eventStart, existingStart) < Math.min(eventEnd, existingEnd)) { overlapsWithGroup = true; break; }
+                }
+                if (overlapsWithGroup) { group.push(event); placed = true; break; }
+            }
+            if (!placed) { groups.push([event]); }
+        });
+        const totalGroupColumns = groups.reduce((max, group) => Math.max(max, group.length), 0);
+        groups.forEach(group => {
+            const columns = [];
+            group.forEach(event => {
+                let columnFound = false;
+                const eventStart = parseTime(event.date, event.start_time);
+                for (let i = 0; i < columns.length; i++) {
+                    if (eventStart >= columns[i]) {
+                        event.column_index = i;
+                        columns[i] = parseTime(event.date, event.end_time); 
+                        columnFound = true;
+                        break;
+                    }
+                }
+                if (!columnFound) {
+                    event.column_index = columns.length;
+                    columns.push(parseTime(event.date, event.end_time));
+                }
+            });
+            group.forEach(event => {
+                event.final_width = 100 / totalGroupColumns;
+                event.final_left = event.column_index * event.final_width;
+            });
+        });
+        return groups.flat();
+    }
+
+
+    // --- LOGICA DEL CALENDARIO ---
+
+    function renderTimeScale(totalHeight, hourHeight) {
+        const timeScale = document.getElementById('timeScale');
+        timeScale.innerHTML = '';
+        timeScale.style.height = `${totalHeight}px`; // Altezza totale calcolata
+        
+        for (let h = 0; h < 24; h++) {
+            const timeSlot = document.createElement('div');
+            timeSlot.className = 'time-slot';
+            timeSlot.style.top = `${h * hourHeight}px`; 
+            timeSlot.style.height = `${hourHeight}px`; // Altezza ora calcolata
+            timeSlot.textContent = `${String(h).padStart(2, '0')}:00`;
+            timeScale.appendChild(timeSlot);
+        }
+    }
+
+    function renderWeekDaysHeader(week) {
+        const header = document.getElementById('weekDaysHeader');
+        header.innerHTML = '<div></div>'; // Cellula vuota per la colonna oraria
+
+        week.forEach(date => {
+            const dayName = date.toLocaleDateString('it-IT', { weekday: 'short' });
+            const dayNum = date.toLocaleDateString('it-IT', { day: 'numeric' });
+            header.innerHTML += `<div>${dayName.toUpperCase()} ${dayNum}</div>`;
+        });
+    }
+
+    function renderCalendar() {
+        const bodyWrap = document.getElementById('calendarBodyWrap'); 
+        const title = document.getElementById('currentWeekTitle');
+        const today = formatDate(new Date()); 
+        
+        const scrollContainer = document.getElementById('calendarScroll');
+        
+        // --- NUOVI CALCOLI DIMENSIONALI DINAMICI ---
+        // L'altezza del contenitore scrollabile viene divisa per le ore visibili (11)
+        const containerHeight = scrollContainer.clientHeight;
+        const hourHeight = containerHeight / VISIBLE_HOURS; // Altezza dinamica per un'ora (8:00-9:00)
+        const minuteFactor = hourHeight / 60; // Fattore di scala dinamico per un minuto
+        const totalHeight = hourHeight * 24; // Altezza totale della griglia (24 ore)
+        // --- FINE NUOVI CALCOLI ---
+
+
+        // Rimuove tutte le colonne dei giorni (mantenendo la colonna timeScale)
+        while (bodyWrap.children.length > 1) {
+            bodyWrap.removeChild(bodyWrap.lastChild);
+        }
+
+        const weekDays = []; 
+        const weekStart = new Date(currentMonday); 
+        
+        // 1. Popola weekDays e crea la mappa colonne/data
+        const columnMap = {}; 
+        
+        // Rende la scala oraria (usando i nuovi calcoli)
+        renderTimeScale(totalHeight, hourHeight); 
+
+        let todayColumn = null; 
+
+        for (let i = 0; i < 7; i++) {
+            const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+            const dayKey = formatDate(date);
+            weekDays.push(dayKey); 
+            
+            const column = document.createElement('div');
+            column.className = 'day-column';
+            column.dataset.date = dayKey;
+            column.style.height = `${totalHeight}px`; 
+            column.style.backgroundSize = `100% ${hourHeight}px`; // Linee della griglia dinamiche
+            
+            bodyWrap.appendChild(column); 
+            
+            columnMap[dayKey] = column; 
+
+            if (dayKey === today) {
+                todayColumn = column; 
+            }
+        }
+        
+        // 2. Filtra e raggruppa gli eventi (omesso per brevità)
+        const eventsByDay = {};
+        events.forEach(event => {
+            const dateKey = event.date; 
+            if (weekDays.includes(dateKey)) {
+                if (!eventsByDay[dateKey]) eventsByDay[dateKey] = [];
+                eventsByDay[dateKey].push(event);
+            }
+        });
+        
+        // 3. Posizionamento Eventi
+        Object.entries(eventsByDay).forEach(([dayKey, dayEvents]) => {
+            const column = columnMap[dayKey]; 
+            
+            if (column && dayEvents.length > 0) {
+                const layoutEvents = resolveOverlaps(dayEvents);
+
+                layoutEvents.forEach(event => {
+                    // Calcolo verticale usando il fattore dinamico
+                    const startMinutes = getMinutesOfDay(event.date, event.start_time);
+                    const durationMinutes = getMinutesOfDay(event.date, event.end_time) - startMinutes;
+                    
+                    const top = startMinutes * minuteFactor;
+                    const height = durationMinutes * minuteFactor;
+                    
+                    const eventEl = document.createElement('div');
+                    eventEl.className = 'event';
+                    eventEl.style.top = `${top}px`;
+                    eventEl.style.height = `${height}px`;
+                    
+                    // Applica la logica di collisione (width e left)
+                    eventEl.style.width = `calc(${event.final_width}% - 4px)`; 
+                    eventEl.style.left = `calc(${event.final_left}% + 2px)`; 
+
+                    // Contenuto visualizzato (solo orario e titolo)
+                    eventEl.innerHTML = `
+                        <strong>${event.start_time} - ${event.title}</strong>
+                    `;
+                    
+                    const tooltipText = `Titolo: ${event.title}\nData: ${event.date}\nDalle ${event.start_time} alle ${event.end_time}\nDescrizione: ${event.description || 'N/A'}`;
+                    eventEl.title = tooltipText; 
+
+                    eventEl.onclick = () => openModal(event.id);
+
+                    // Aggiunge l'evento alla colonna DOM corretta
+                    column.appendChild(eventEl);
+                });
+            }
+        });
+        // --- Fine Posizionamento Eventi ---
+        
+        // 4. Disegna la Barra dell'Ora Corrente
+        if (todayColumn) {
+            // Rimuovi la vecchia barra se esiste 
+            const oldBar = todayColumn.querySelector('.current-time-bar');
+            if (oldBar) oldBar.remove();
+
+            const now = new Date();
+            const minutes = now.getHours() * 60 + now.getMinutes();
+            const top = minutes * minuteFactor; // Posizione dinamica
+            
+            const timeBar = document.createElement('div');
+            timeBar.className = 'current-time-bar';
+            timeBar.style.top = `${top}px`;
+            
+            todayColumn.appendChild(timeBar);
+        }
+
+        
+        // Disegna l'header e il titolo (omesso per brevità)
+        const headerDates = weekDays.map(dateStr => new Date(dateStr));
+        renderWeekDaysHeader(headerDates);
+        title.textContent = `Settimana del ${headerDates[0].toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+
+        // Scroll automatico all'inizio della fascia 08:00
+        scrollContainer.scrollTop = 8 * hourHeight; 
+    }
+
+    function changeWeek(offset) {
+        currentMonday.setDate(currentMonday.getDate() + (offset * 7));
+        currentMonday.setHours(0, 0, 0, 0); 
+        renderCalendar();
+    }
+
+    function handleFormSubmit(e) {
+        e.preventDefault();
+        
+        const date = document.getElementById('date').value;
+        const start_time = document.getElementById('start_time').value;
+        const end_time = document.getElementById('end_time').value;
+
+        if (parseTime(date, end_time) <= parseTime(date, start_time)) {
+            alert("L'ora di fine deve essere successiva all'ora di inizio.");
+            return;
+        }
+
+        const newEvent = {
+            id: Date.now(),
+            title: document.getElementById('title').value.trim(),
+            date: date,
+            start_time: start_time,
+            end_time: end_time,
+            description: document.getElementById('description').value.trim()
+        };
+
+        events.push(newEvent);
+        saveEventsToLocalStorage(); 
+        
+        currentMonday = getMonday(new Date(date));
+
+        renderCalendar();
+        document.getElementById('eventForm').reset();
+        document.getElementById('date').value = formatDate(new Date());
+        document.getElementById('start_time').value = '09:00';
+        document.getElementById('end_time').value = '10:00';
+        alert("Evento aggiunto con successo e salvato automaticamente!");
+    }
+
+    // Funzione per aggiornare la barra dell'ora ogni minuto (omessa per brevità)
+    let timeBarInterval;
+    function startRealTimeClock() {
+        if (timeBarInterval) clearInterval(timeBarInterval);
+        
+        timeBarInterval = setInterval(() => {
+            const today = formatDate(new Date());
+            const weekStartKey = formatDate(currentMonday);
+            const nextMonday = new Date(currentMonday);
+            nextMonday.setDate(nextMonday.getDate() + 7);
+            const weekEndKey = formatDate(nextMonday);
+
+            if (today >= weekStartKey && today < weekEndKey) {
+                renderCalendar(); 
+            }
+        }, 60000); 
+    }
+
+
+    // --- INIZIALIZZAZIONE ---
+    document.addEventListener('DOMContentLoaded', () => {
+        
+        editEventForm.addEventListener('submit', handleEditEvent);
+        document.getElementById('eventForm').addEventListener('submit', handleFormSubmit);
+
+        syncEvents();
+        
+        document.getElementById('date').value = formatDate(new Date());
+
+        if (events.length > 0) {
+            events.sort((a, b) => parseTime(a.date, a.start_time) - parseTime(b.date, b.start_time));
+            currentMonday = getMonday(new Date(events[0].date)); 
+        } else {
+            currentMonday = getMonday(new Date());
+        }
+        
+        renderCalendar();
+        startRealTimeClock(); 
+    });
+    
+    // Assicura che la griglia si ricalcoli quando la finestra cambia dimensione
+    window.addEventListener('resize', renderCalendar);
+</script>
+</body>
+</html>
